@@ -786,6 +786,9 @@ function renderIR(){const groups={};IRS.forEach(x=>{const g=x.cat==='namp'||x.ca
  }
 function renderSet(){$('ingain').value=S.in;$('vol').value=S.vol;$('inl').textContent=S.in+'%';$('voll').textContent=S.vol+'%';$('lowlat').checked=S.lowlat;$('lite').checked=!!S.lite}
 function renderStatic(){renderAc();renderSet()}
+const APPV='2026-12-28d';
+(async()=>{try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
+ if(m&&m[1]!==APPV&&sessionStorage.getItem('ampv-try')!==m[1]){sessionStorage.setItem('ampv-try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}})();
 const CHURCH_APP='https://script.google.com/macros/s/AKfycbxTcbaCVqUiujTqt5lEXBgVRz11kp1hR2NODKPmrMxny-ekvDwHNOUVyt1yuMRgio3E/exec?accedi=musicisti';
 const STAGE_PEDS=[['comp','Compr.'],['cho','Chorus'],['del','Delay'],['rev','Riverbero'],['tw','12 corde']];
 function allPresetIds(){return PRESETS.map((p,i)=>'b'+i).concat(USERP.map((p,i)=>'u'+i))}
