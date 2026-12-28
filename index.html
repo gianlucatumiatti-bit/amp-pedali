@@ -74,10 +74,17 @@ nav svg{width:22px;height:22px}
 #sbar .side button{min-height:36px;font-size:13px;padding:4px 10px}
 @media(max-width:700px){#stage .top b{font-size:11px;white-space:nowrap}#slat{display:none}#sopen{font-size:0!important}#sopen::after{content:'↗ A parte';font-size:12px}#stage .top button{min-height:34px;padding:2px 10px}#sbar{gap:6px;padding:6px}#sbar .pre button{width:36px;height:44px}#sbar .pre span{min-width:0;flex:1;height:44px;font-size:13px}#sbar .pre{flex:1 1 100%}#speds{flex:1 1 100%!important;justify-content:space-between}#sbar .ped{width:auto;flex:1;height:58px;font-size:11px;gap:3px}#sbar .vol{display:none}#sbar .side{flex-direction:row;flex:1 1 100%}#sbar .side button{flex:1}}
 @media(max-width:900px){#sbar{flex-wrap:wrap;justify-content:center}#sbar .sep{display:none}#sbar .vol{min-width:100%}}
+body.split #sbar,body.split #slat,body.split #sopen{display:none}
+body.split #stage .top b{font-size:11px}
+body.split #stage{bottom:auto;height:46vh;border-bottom:2px solid var(--gold)}
+body.split{padding-top:46vh}
+body.split header{top:46vh}
+@media (orientation:landscape){body.split #stage{right:auto;width:52vw;height:auto;bottom:0;border-bottom:0;border-right:2px solid var(--gold)}
+ body.split{padding-top:0;padding-left:52vw}body.split header{top:0}body.split nav{left:52vw}}
 #sheetmsg{position:absolute;left:0;right:0;top:50px;text-align:center;color:#14213D;font-size:14px;pointer-events:none}
 </style>
 <div id="stage" hidden>
- <div class="top"><b>MODALITÀ PALCO</b><span class="note" id="slat" style="font-size:12px"></span><a id="sopen" href="#" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold)">Spartito non compare? Aprilo a parte ↗</a><button id="sreload">↻ Spartito</button><button id="sexit">✕ Esci</button></div>
+ <div class="top"><b>MODALITÀ PALCO</b><span class="note" id="slat" style="font-size:12px"></span><a id="sopen" href="#" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold)">Spartito non compare? Aprilo a parte ↗</a><button id="sreload">↻ Spartito</button><button id="sbaronly" hidden>▾ Solo barra</button><button id="sexit">✕ Esci</button></div>
  <div id="sload" style="position:absolute;left:0;right:0;top:120px;text-align:center;color:#9fb0c8;font-size:15px;pointer-events:none">⏳ Carico lo spartito…<br><small>la prima volta può servire qualche secondo</small></div><iframe id="sheet" title="App della chiesa con lo spartito" allow="fullscreen"></iframe>
  <div id="sbar">
   <div class="pre"><button id="sprev" aria-label="Preset precedente">‹</button><span id="sname">–</span><button id="snext" aria-label="Preset successivo">›</button></div>
@@ -85,7 +92,7 @@ nav svg{width:22px;height:22px}
   <div id="speds" style="display:flex;gap:8px;flex:none"></div>
   <div class="sep"></div>
   <label class="vol">Volume<input type="range" id="svol" min="0" max="100"></label>
-  <div class="side"><button id="spower" class="gold">Accendi</button><button id="stune">Accorda</button></div>
+  <div class="side"><button id="spower" class="gold">Accendi</button><button id="stune">Accorda</button><button id="sall">🎛 Tutto il suono</button></div>
  </div>
 </div>
 
@@ -788,12 +795,15 @@ function renderStage(){if($('stage').hidden)return;
  $('svol').value=S.vol;$('spower').textContent=running?'Spegni':'Accendi';$('spower').classList.toggle('live',running);
  $('slat').textContent=running?$('lat').textContent:'audio spento'}
 function openStage(){$('stage').hidden=false;$('nav').hidden=true;if(!$('sheet').src){$('sload').hidden=false;$('sheet').onload=()=>{setTimeout(()=>{$('sload').hidden=true},20000)};$('sheet').src=CHURCH_APP}$('sopen').href=CHURCH_APP;renderStage()}
-function closeStage(){$('stage').hidden=true;$('nav').hidden=false}
-$('stagebtn').addEventListener('click',openStage);
+function setSplit(on){document.body.classList.toggle('split',on);$('sbaronly').hidden=!on;$('nav').hidden=!on;if(!on)renderStage();window.scrollTo(0,0)}
+function closeStage(){setSplit(false);$('stage').hidden=true;$('nav').hidden=false}
+$('sall').addEventListener('click',()=>setSplit(true));
+$('sbaronly').addEventListener('click',()=>setSplit(false));
+$('stagebtn').addEventListener('click',()=>document.body.classList.contains('split')?setSplit(false):openStage());
 $('sexit').addEventListener('click',closeStage);
 $('sreload').addEventListener('click',()=>{$('sheet').src=CHURCH_APP});
 $('spower').addEventListener('click',async()=>{await power();renderStage()});
-$('stune').addEventListener('click',()=>{closeStage();document.querySelector('nav [data-go=set]').click()});
+$('stune').addEventListener('click',()=>{setSplit(true);document.querySelector('nav [data-go=set]').click()});
 $('svol').addEventListener('input',e=>{S.vol=+e.target.value;schedule()});
 const stepPreset=d=>{const L=allPresetIds();let i=L.indexOf(S.preset);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;loadPreset(L[i]);renderStage()};
 $('sprev').addEventListener('click',()=>stepPreset(-1));$('snext').addEventListener('click',()=>stepPreset(1));
