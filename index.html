@@ -49,7 +49,7 @@ nav svg{width:22px;height:22px}
  <div style="flex:1"><div style="font-size:11px;letter-spacing:1px;color:var(--gold);font-weight:700">MUSICISTI</div><h1 style="font-size:21px">Amp &amp; Pedali</h1></div>
  <div class="pill" title="Livello della chitarra"><span class="meter"><i id="lvl"></i></span></div>
  <div class="pill"><span class="dot" id="ldot"></span><span id="lat">spento</span></div>
- <button id="stagebtn" title="Spartito e suono insieme">📄 Palco</button>
+ <button id="stagebtn" class="gold" title="Torna allo spartito o alla scaletta">📄 Spartito</button>
  <button id="power" class="gold">Accendi</button>
 </div></header>
 
@@ -74,6 +74,7 @@ nav svg{width:22px;height:22px}
 #sbar .side button{min-height:36px;font-size:13px;padding:4px 10px}
 @media(max-width:700px){#stage .top b{font-size:11px;white-space:nowrap}#slat{display:none}#sopen{font-size:0!important}#sopen::after{content:'↗ A parte';font-size:12px}#stage .top button{min-height:34px;padding:2px 10px}#sbar{gap:6px;padding:6px}#sbar .pre button{width:36px;height:44px}#sbar .pre span{min-width:0;flex:1;height:44px;font-size:13px}#sbar .pre{flex:1 1 100%}#speds{flex:1 1 100%!important;justify-content:space-between}#sbar .ped{width:auto;flex:1;height:58px;font-size:11px;gap:3px}#sbar .vol{display:none}#sbar .side{flex-direction:row;flex:1 1 100%}#sbar .side button{flex:1}}
 @media(max-width:900px){#sbar{flex-wrap:wrap;justify-content:center}#sbar .sep{display:none}#sbar .vol{min-width:100%}}
+#sbar{display:none!important}
 body.split #sbar,body.split #slat,body.split #sopen{display:none}
 body.split #stage .top b{font-size:11px}
 body.split #stage{bottom:auto;height:46vh;border-bottom:2px solid var(--gold)}
@@ -84,7 +85,7 @@ body.split header{top:46vh}
 #sheetmsg{position:absolute;left:0;right:0;top:50px;text-align:center;color:#14213D;font-size:14px;pointer-events:none}
 </style>
 <div id="stage" hidden>
- <div class="top"><b>MODALITÀ PALCO</b><span class="note" id="slat" style="font-size:12px"></span><a id="sopen" href="#" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold)">Spartito non compare? Aprilo a parte ↗</a><button id="sreload">↻ Spartito</button><button id="sbaronly" hidden>▾ Solo barra</button><button id="sexit">✕ Esci</button></div>
+ <div class="top"><b>SPARTITO</b><span class="note" id="slat" style="font-size:12px"></span><a id="sopen" href="#" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold)">Spartito non compare? Aprilo a parte ↗</a><button id="sreload" title="Ricarica l app della chiesa">↻</button><button id="sexit" class="gold" style="font-weight:700;padding:4px 16px">🎛 Amp &amp; Pedali</button></div>
  <div id="sload" style="position:absolute;left:0;right:0;top:120px;text-align:center;color:#9fb0c8;font-size:15px;pointer-events:none">⏳ Carico lo spartito…<br><small>la prima volta può servire qualche secondo</small></div><iframe id="sheet" title="App della chiesa con lo spartito" allow="fullscreen"></iframe>
  <div id="sbar">
   <div class="pre"><button id="sprev" aria-label="Preset precedente">‹</button><span id="sname">–</span><button id="snext" aria-label="Preset successivo">›</button></div>
@@ -92,7 +93,7 @@ body.split header{top:46vh}
   <div id="speds" style="display:flex;gap:8px;flex:none"></div>
   <div class="sep"></div>
   <label class="vol">Volume<input type="range" id="svol" min="0" max="100"></label>
-  <div class="side"><button id="spower" class="gold">Accendi</button><button id="stune">Accorda</button><button id="sall">🎛 Tutto il suono</button></div>
+  <div class="side"><button id="spower" class="gold">Accendi</button><button id="stune">Accorda</button></div>
  </div>
 </div>
 
@@ -795,10 +796,9 @@ function renderStage(){if($('stage').hidden)return;
  $('svol').value=S.vol;$('spower').textContent=running?'Spegni':'Accendi';$('spower').classList.toggle('live',running);
  $('slat').textContent=running?$('lat').textContent:'audio spento'}
 function openStage(){$('stage').hidden=false;$('nav').hidden=true;if(!$('sheet').src){$('sload').hidden=false;$('sheet').onload=()=>{setTimeout(()=>{$('sload').hidden=true},20000)};$('sheet').src=CHURCH_APP}$('sopen').href=CHURCH_APP;renderStage()}
-function setSplit(on){document.body.classList.toggle('split',on);$('sbaronly').hidden=!on;$('nav').hidden=!on;if(!on)renderStage();window.scrollTo(0,0)}
+function setSplit(on){document.body.classList.toggle('split',on);$('nav').hidden=!on;if(!on)renderStage();window.scrollTo(0,0)}
 function closeStage(){setSplit(false);$('stage').hidden=true;$('nav').hidden=false}
-$('sall').addEventListener('click',()=>setSplit(true));
-$('sbaronly').addEventListener('click',()=>setSplit(false));
+
 $('stagebtn').addEventListener('click',()=>document.body.classList.contains('split')?setSplit(false):openStage());
 $('sexit').addEventListener('click',closeStage);
 $('sreload').addEventListener('click',()=>{$('sheet').src=CHURCH_APP});
